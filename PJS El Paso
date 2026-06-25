@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PJS El Paso — HR Pipeline Handoff</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: #F7F6F2; color: #1a1a18; font-size: 13px; line-height: 1.5; }
+  a { color: inherit; }
+  .page { max-width: 1400px; margin: 0 auto; padding: 40px 32px 80px; }
+  .doc-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; padding-bottom: 24px; border-bottom: 1px solid #E0DED6; margin-bottom: 36px; }
+  .doc-title-block { display: flex; flex-direction: column; gap: 6px; }
+  .doc-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #888780; font-weight: 500; }
+  .doc-title { font-size: 26px; font-weight: 600; color: #1a1a18; letter-spacing: -.02em; }
+  .doc-meta-grid { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+  .meta-field { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #888780; font-weight: 500; }
+  .meta-value { font-size: 13px; font-weight: 500; color: #1a1a18; border: none; background: transparent; padding: 2px 4px; border-radius: 4px; min-width: 100px; cursor: text; font-family: 'DM Sans', sans-serif; }
+  .meta-value:hover { background: #EEECE6; }
+  .meta-value:focus { outline: none; background: #EEECE6; box-shadow: 0 0 0 1.5px #B4B2A9; }
+  .pipeline-section { margin-bottom: 40px; }
+  .pipeline-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #E0DED6; }
+  .pipeline-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .pipeline-name { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .pipeline-sub { font-size: 12px; color: #888780; margin-left: 4px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { background: #fff; border: 1px solid #E0DED6; border-radius: 12px; padding: 14px 13px; display: flex; flex-direction: column; gap: 8px; }
+  .stage-num { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #B4B2A9; font-weight: 500; }
+  .stage-title-row { display: flex; align-items: flex-start; gap: 7px; }
+  .stage-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .stage-name { font-size: 13px; font-weight: 600; color: #1a1a18; border: none; background: transparent; width: 100%; resize: none; padding: 0; line-height: 1.4; font-family: 'DM Sans', sans-serif; cursor: text; overflow: hidden; }
+  .stage-name:focus { outline: none; }
+  .divider { height: 1px; background: #F0EEE8; }
+  .row-label { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: #B4B2A9; font-weight: 500; margin-bottom: 1px; }
+  .row-body { font-size: 12px; color: #5F5E5A; border: none; background: transparent; width: 100%; resize: none; padding: 2px 0; line-height: 1.55; font-family: 'DM Sans', sans-serif; cursor: text; overflow: hidden; }
+  .row-body:focus { outline: none; background: #F7F6F2; border-radius: 4px; padding: 2px 5px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 20px; }
+  .b-recruiter { background: #DDEEFB; color: #0C447C; }
+  .b-candidate { background: #FCE4EE; color: #72243E; }
+  .b-auto { background: #D5EDBE; color: #27500A; }
+  .b-admin { background: #FAE8C0; color: #633806; }
+  .sms-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 4px 9px; border-radius: 8px; background: #E1F5EE; color: #085041; border: 1px solid #9FE1CB; }
+  .id-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 4px 9px; border-radius: 8px; background: #FEF4E2; color: #633806; border: 1px solid #FAC775; }
+  .flag-tag { font-size: 11px; background: #FEF4E2; color: #633806; border-radius: 8px; padding: 5px 9px; border: 1px solid #FAC775; display: flex; align-items: flex-start; gap: 5px; }
+  .info-tag { font-size: 11px; color: #3C3489; background: #F0EFFE; border: 1px solid #CECBF6; border-radius: 8px; padding: 7px 11px; display: flex; align-items: flex-start; gap: 7px; margin-bottom: 12px; }
+  .auto-card { background: #fff; border: 1px solid #E0DED6; border-radius: 12px; padding: 14px 13px; display: flex; flex-direction: column; gap: 8px; }
+  .auto-card-title { font-size: 13px; font-weight: 600; color: #1a1a18; border: none; background: transparent; width: 100%; resize: none; padding: 0; line-height: 1.4; font-family: 'DM Sans', sans-serif; cursor: text; overflow: hidden; }
+  .auto-card-title:focus { outline: none; }
+  .auto-accent { width: 24px; height: 3px; border-radius: 2px; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #E0DED6; }
+  .section-title { font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: #1a1a18; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 16px 0; border-top: 1px solid #E0DED6; margin-top: 8px; }
+  .legend-label { font-size: 11px; color: #888780; margin-right: 4px; }
+  @media print { body { background: #fff; } .page { padding: 20px; } .card, .auto-card { break-inside: avoid; } .pipeline-section { break-inside: avoid; } }
+  .note-btn { font-size: 11px; color: #B4B2A9; background: none; border: 1px dashed #D3D1C7; border-radius: 6px; padding: 4px 8px; cursor: pointer; text-align: left; width: 100%; margin-top: auto; font-family: 'DM Sans', sans-serif; }
+  .note-btn:hover { background: #F7F6F2; color: #5F5E5A; }
+  .note-area { font-size: 11px; color: #5F5E5A; border: 1px solid #D3D1C7; background: #F7F6F2; border-radius: 6px; padding: 6px 8px; width: 100%; resize: none; line-height: 1.5; font-family: 'DM Sans', sans-serif; }
+  .note-area:focus { outline: none; box-shadow: 0 0 0 2px #B4B2A9; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="doc-header">
+    <div class="doc-title-block">
+      <div class="doc-eyebrow">HR Pipeline Handoff Document</div>
+      <div class="doc-title">PJS El Paso</div>
+    </div>
+    <div class="doc-meta-grid">
+      <div class="meta-field"><div class="meta-label">Project Manager</div><input class="meta-value" type="text" value="Melissa Sitner" /></div>
+      <div class="meta-field"><div class="meta-label">Developer</div><input class="meta-value" type="text" value="Ben Smith / Melissa Sitner" /></div>
+      <div class="meta-field"><div class="meta-label">Go-Live Date</div><input class="meta-value" type="text" value="11/04/2025" /></div>
+      <div class="meta-field"><div class="meta-label">Last Updated</div><input class="meta-value" type="text" id="last-updated" value="" /></div>
+    </div>
+  </div>
+
+  <!-- GENERAL CALLOUTS -->
+  <div class="pipeline-section">
+    <div class="section-header">
+      <div class="pipeline-dot" style="background:#E24B4A"></div>
+      <span class="section-title">General Callouts</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div class="flag-tag">&#9873;&nbsp; <span><strong>Additional pipelines exist in the system but are not in use.</strong> These were copied over from PJS Austin during the initial El Paso implementation and have not been removed. They should be disregarded — only the pipelines documented on this page are active.</span></div>
+      <div class="flag-tag">&#9873;&nbsp; <span><strong>Unused badges and files exist in the system.</strong> Similar to the pipeline copy-over from Austin, a number of badges and files in the account are not actively utilized and should be disregarded.</span></div>
+      <div class="flag-tag" style="background:#FFF8EC; border-color:#FAC775;">&#9873;&nbsp; <span><strong>High degree of manual work.</strong> El Paso staff frequently complete documents and forms on behalf of candidates or employees using the employee's phone. Volume is low and staff can struggle with workflows — extra support and patience may be needed during and after implementation.</span></div>
+      <div class="info-tag" style="margin-bottom:0;">&#9432;&nbsp; <span><strong>Integrations in place:</strong><ul style="margin: 6px 0 0 16px; display: flex; flex-direction: column; gap: 4px;"><li><strong>WinTeam</strong> — Active integration for new employee creation and rehires.</li><li><strong>WordPress</strong> — Integration with PJS's internal website for job postings.</li><li><strong>Facebook</strong> — No direct integration in place. PJS posts the Findd job posting URL on Facebook to drive applicants.</li></ul></span></div>
+      <div class="info-tag" style="margin-bottom:0; background:#F0EFFE; border-color:#CECBF6;">&#9432;&nbsp; <span><strong>Multiple job postings are in use.</strong> El Paso creates individual job postings for specific openings, but all postings feed into the same application pipeline.</span></div>
+    </div>
+  </div>
+
+  <!-- KEY CONTACTS -->
+  <div class="pipeline-section">
+    <div class="section-header">
+      <div class="pipeline-dot" style="background:#378ADD"></div>
+      <span class="section-title">Key Contacts</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="auto-card">
+        <div class="auto-accent" style="background:#1D9E75"></div>
+        <div style="font-size:13px; font-weight:600; color:#0F6E56; margin-bottom:2px;">El Paso</div>
+        <div class="divider"></div>
+        <table style="width:100%; border-collapse:collapse; font-size:12px; color:#5F5E5A;">
+          <thead><tr style="border-bottom:1px solid #F0EEE8;">
+            <th style="text-align:left; padding:5px 6px 5px 0; font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:#B4B2A9; font-weight:500;">Name</th>
+            <th style="text-align:left; padding:5px 6px; font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:#B4B2A9; font-weight:500;">Role</th>
+          </tr></thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #F0EEE8;"><td style="padding:6px 6px 6px 0; font-weight:500; color:#1a1a18;">Angela Abi-Ghanem</td><td style="padding:6px;">End-to-end recruiting &amp; onboarding</td></tr>
+            <tr><td style="padding:6px 6px 6px 0; font-weight:500; color:#1a1a18;">Lourdes Mendez</td><td style="padding:6px;">TLM; backs up Angela when Angela is in the field</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION — CLEANER -->
+  <div class="pipeline-section">
+    <div class="pipeline-header">
+      <div class="pipeline-dot" style="background:#1D9E75"></div>
+      <span class="pipeline-name" style="color:#0F6E56">Application — Cleaner</span>
+      <span class="pipeline-sub">Primary pipeline &middot; 5 stages &middot; El Paso</span>
+    </div>
+    <div class="grid-5">
+
+      <div class="card">
+        <div class="stage-num">Stage 1</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#1D9E75"></div><textarea class="stage-name" rows="1">Application</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">Status: Application / Application</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="7">Candidate submits name + phone/email via QR code or link (or staff completes on candidate's phone). Initial profile created in system. Temporary employee ID assigned. Assigned the Application badge. Candidate is asked to grant permission to perform a background check as part of the application. Auto-moved to Background Check once badge reaches 100%.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-auto">&#9889; Auto</span><span class="badge b-candidate">&#9679; Candidate</span><span class="badge b-admin">&#9679; Admin</span></div>
+        <div class="divider"></div>
+        <div class="sms-tag">&#128172; Auto text on entry — ESS application link</div>
+        <div class="id-tag">&#128100; Temp ID assigned here</div>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+      <div class="card">
+        <div class="stage-num">Stage 2</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#1D9E75"></div><textarea class="stage-name" rows="2">Background Check</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">Status: Onboarding / Background Check</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="7">Background check conducted outside the system (permission was granted in Stage 1). Results are documented and tracked within this stage. Offer letter is also completed here if the team decides to move forward. Decision made on whether to proceed to job offer.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-admin">&#9679; Admin</span></div>
+        <div class="row-label">Next step</div>
+        <textarea class="row-body" rows="2">Results clear + moving forward → Job Offer &amp; Default Job. Not moving forward → Fail to Hire.</textarea>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+      <div class="card">
+        <div class="stage-num">Stage 3</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#1D9E75"></div><textarea class="stage-name" rows="2">Job Offer &amp; Default Job</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">Status: Application / Approved</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="5">Admin confirms default job is added. Offer letter finalized and sent. Once complete, candidate manually moved to Stage 4.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-admin">&#9679; Admin</span></div>
+        <div class="divider"></div>
+        <div class="sms-tag">&#128172; Auto text — offer letter sent to candidate</div>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+      <div class="card">
+        <div class="stage-num">Stage 4</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#1D9E75"></div><textarea class="stage-name" rows="2">Move to Onboarding Pipeline</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">—</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="5">Candidate automatically removed from Application pipeline and dropped into Onboarding pipeline at the Profile Setup stage.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-auto">&#9889; Auto transfers</span></div>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div class="pipeline-section">
+    <div class="pipeline-header">
+      <div class="pipeline-dot" style="background:#378ADD"></div>
+      <span class="pipeline-name" style="color:#185FA5">Onboarding</span>
+      <span class="pipeline-sub">Primary pipeline &middot; 4 stages &middot; El Paso</span>
+    </div>
+    <div class="grid-4">
+
+      <div class="card">
+        <div class="stage-num">Stage 1</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#378ADD"></div><textarea class="stage-name" rows="1">Profile Setup</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">Status: Onboarding / Profile Setup</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="8">Candidate completes (or staff completes on candidate's phone): home address, birth date, emergency contact, government ID, ethnicity &amp; gender. Admin adds compensation. Phone number added if not already provided. WOTC screening completed (requires home address + default job already set).</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-candidate">&#9679; Candidate</span><span class="badge b-admin">&#9679; Admin</span></div>
+        <div class="divider"></div>
+        <div class="sms-tag">&#128172; Auto text — link to complete profile setup</div>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+      <div class="card">
+        <div class="stage-num">Stage 2</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#378ADD"></div><textarea class="stage-name" rows="1">Onboarding</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">Status: Onboarding / Onboarding</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="8">Candidate completes (or staff completes on candidate's phone): Section 1 of I-9, EOC questionnaire, arbitration agreement, policies &amp; procedures, and bank information. Admin ensures compensation is confirmed.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-candidate">&#9679; Candidate</span><span class="badge b-admin">&#9679; Admin</span></div>
+        <div class="divider"></div>
+        <div class="sms-tag">&#128172; Auto text — link to complete onboarding documents</div>
+        <div class="row-label">Next step</div>
+        <textarea class="row-body" rows="2">Manually moved to Final Hiring Items once complete.</textarea>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+      <div class="card">
+        <div class="stage-num">Stage 3</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#378ADD"></div><textarea class="stage-name" rows="2">Final Hiring Items</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">Status: Onboarding / Final Hiring Items</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="7">Signals system that candidate is ready to export to WinTeam. SJ runs every 2 minutes and picks up anyone in this stage and transfers them to WinTeam. Permanent employee ID assigned here. Once checklist is complete, admin moves candidate to Send to Active.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-auto">&#9889; SJ runs</span><span class="badge b-admin">&#9679; Admin confirms</span></div>
+        <div class="id-tag">&#128100; Permanent ID assigned here</div>
+        <div class="row-label">Next step</div>
+        <textarea class="row-body" rows="2">Checklist complete → drag to Send to Active.</textarea>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+      <div class="card">
+        <div class="stage-num">Stage 4</div>
+        <div class="stage-title-row"><div class="stage-dot" style="background:#378ADD"></div><textarea class="stage-name" rows="2">Send to Active</textarea></div>
+        <div class="divider"></div>
+        <div class="row-label">Status</div>
+        <textarea class="row-body" rows="1">—</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What happens</div>
+        <textarea class="row-body" rows="5">Employee moved to Active Employed status/sub-status. Onboarding process is complete.</textarea>
+        <div class="row-label">Owner</div>
+        <div class="badge-row"><span class="badge b-admin">&#9679; Admin</span></div>
+        <button class="note-btn" onclick="toggleNote(this)">+ Add team note</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AUTOMATIONS -->
+  <div class="pipeline-section">
+    <div class="section-header">
+      <div class="pipeline-dot" style="background:#888780"></div>
+      <span class="section-title">Automations &amp; Scheduled Jobs</span>
+      <span class="pipeline-sub">Applies across all pipelines unless noted</span>
+    </div>
+    <div class="grid-3">
+
+      <div class="auto-card">
+        <div class="auto-accent" style="background:#1D9E75"></div>
+        <textarea class="auto-card-title" rows="1">Application Status Script</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What it does</div>
+        <textarea class="row-body" rows="4">Monitors application badge completion. When badge reaches 100%, automatically moves candidate from Application (Stage 1) to Background Check (Stage 2).</textarea>
+        <div class="badge-row"><span class="badge b-auto">&#9889; Automated</span></div>
+      </div>
+
+      <div class="auto-card">
+        <div class="auto-accent" style="background:#378ADD"></div>
+        <textarea class="auto-card-title" rows="1">WinTeam Export (SJ)</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What it does</div>
+        <textarea class="row-body" rows="4">Runs every 2 minutes. Picks up any candidate in Final Hiring Items and exports them to WinTeam. Permanent employee ID is assigned at this point.</textarea>
+        <div class="badge-row"><span class="badge b-auto">&#9889; Every 2 min</span></div>
+      </div>
+
+      <div class="auto-card">
+        <div class="auto-accent" style="background:#378ADD"></div>
+        <textarea class="auto-card-title" rows="1">WOTC Integration (Synergy)</textarea>
+        <div class="divider"></div>
+        <div class="row-label">What it does</div>
+        <textarea class="row-body" rows="4">Sends WOTC screening data to Synergy. Triggered during Profile Setup once home address and default job are set. Runs on scheduled basis.</textarea>
+        <div class="badge-row"><span class="badge b-auto">&#9889; Scheduled</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span class="legend-label">Legend:</span>
+    <span class="badge b-candidate">&#9679; Candidate</span>
+    <span class="badge b-auto">&#9889; Automatic</span>
+    <span class="badge b-admin">&#9679; Admin</span>
+    <span class="sms-tag">&#128172; Text message trigger</span>
+    <span class="id-tag">&#128100; ID assignment</span>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('last-updated').value = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  function autoResize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  document.querySelectorAll('textarea').forEach(function(ta) {
+    autoResize(ta);
+    ta.addEventListener('input', function() { autoResize(this); });
+  });
+  function toggleNote(btn) {
+    var card = btn.parentElement;
+    var existing = card.querySelector('.note-area');
+    if (existing) { existing.remove(); btn.textContent = '+ Add team note'; }
+    else {
+      var ta = document.createElement('textarea');
+      ta.className = 'note-area'; ta.rows = 3;
+      ta.placeholder = 'Internal note for support team...';
+      ta.addEventListener('input', function() { autoResize(this); });
+      card.insertBefore(ta, btn); ta.focus();
+      btn.textContent = '✕ Remove note';
+    }
+  }
+</script>
+</body>
+</html>
